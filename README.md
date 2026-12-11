@@ -10,24 +10,43 @@ For achieving this goal we want to get on a daily basis the TLE (Two Line Elemen
 ## Dependencies
 
 You just need [docker](https://www.docker.com/) and
-[docker-compose](https://docs.docker.com/compose/) in your machine to run the
+[docker compose](https://docs.docker.com/compose/) in your machine to run the
 pipeline. No other dependency is required.
 
 ## Setup
 
-The pipeline reads it's input from BigQuery, so you need to first authenticate
-with your google cloud account inside the docker images. To do that, you need
-to run this command and follow the instructions:
+The pipeline reads its input from Space-Track and writes to Google Cloud
+Storage and BigQuery, so you need to first authenticate with your Google Cloud
+account inside the docker images. To do that, run:
 
 ```
-docker-compose run gcloud auth login
+make docker-gcp
 ```
 
 ## CLI
 
-The pipeline includes a CLI.
-Just run `docker-compose run --rm pipe_satellite_data` and follow the
-instructions there.
+The pipeline includes a CLI. To see the available subcommands, run:
+
+```
+docker compose run --rm pipeline
+```
+
+For example, to see the arguments of the daily command:
+
+```
+docker compose run --rm pipeline satellite_data_daily --help
+```
+
+# Development
+
+Follow the [contributing guide] shared by the repositories created from [python-app-template]:
+[preparing the development environment] (Docker setup, installing dependencies)
+and the [git workflow].
+
+[contributing guide]: https://github.com/GlobalFishingWatch/python-app-template/blob/main/CONTRIBUTING.md
+[preparing the development environment]: https://github.com/GlobalFishingWatch/python-app-template/blob/main/CONTRIBUTING.md#preparing-the-development-environment
+[git workflow]: https://github.com/GlobalFishingWatch/python-app-template/blob/main/CONTRIBUTING.md#git-workflow
+[python-app-template]: https://github.com/GlobalFishingWatch/python-app-template
 
 # License
 
