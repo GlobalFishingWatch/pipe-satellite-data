@@ -133,11 +133,9 @@ def satellite_locations(tles, dt):
                 }
         except RuntimeError as e:
             logging.error(
+                "%s\nError found in TLE: %s.\nCheck satellite status: %s",
                 e,
-                (
-                    f"Error found in TLE: {tle}.\n"
-                    "Check satellite status: "
-                    f"https://www.n2yo.com/satellite/?s={tle['NORAD_CAT_ID']}"
-                ),
+                tle,
+                f"https://www.n2yo.com/satellite/?s={tle['NORAD_CAT_ID']}",
             )
             raise e
