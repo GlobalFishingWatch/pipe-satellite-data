@@ -1,0 +1,20 @@
+# Space-Track credentials. The password is not a config value: it is read from the environment
+# variable named below (or from a file, with space_track_password_path).
+space_track_user: "<user>"
+space_track_password_env: "SPACE_TRACK_PASSWORD"
+
+# Satellites to compute the positions for (NORAD ids).
+norad_ids:
+  - 25544
+
+# Outputs:
+gcs_out_downloads: "gs://<bucket>/satellite"
+bq_out_satellite_positions: "<project>.<dataset>.satellite_positions_1sec"
+
+# Days to process, the end date is excluded.
+start_date: "2024-01-01"
+end_date: "2024-01-02"
+
+# Labels for cost tracking (label values: lowercase letters, digits, '_' and '-').
+labels:
+  environment: development
