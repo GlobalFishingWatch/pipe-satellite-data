@@ -2,10 +2,9 @@
 Micro pipeline that process satellite_data queries
 """
 
-__version__ = '3.0.0'
-__author__ = 'Matias Piano'
-__email__ = 'matias@globalfishingwatch.org'
-__source__ = 'https://github.com/GlobalFishingWatch/pipe-satellite-data'
+__author__ = "Matias Piano"
+__email__ = "matias@globalfishingwatch.org"
+__source__ = "https://github.com/GlobalFishingWatch/pipe-satellite-data"
 __license__ = """
 Copyright 2022 Global Fishing Watch Inc.
 Authors:

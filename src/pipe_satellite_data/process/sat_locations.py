@@ -1,21 +1,19 @@
-import os
-import time
+import argparse
 import json
 import logging
-import argparse
+import os
+import time
 
-from shutil import rmtree
 from itertools import tee
-from dateutil.parser import parse as dateutil_parse
+from pathlib import Path
+from shutil import rmtree
 from urllib.parse import urlparse
 
-from google.cloud import storage
-from google.cloud import bigquery
-from google.cloud.bigquery import LoadJobConfig, SourceFormat
-from google.cloud.bigquery import SchemaField
+from dateutil.parser import parse as dateutil_parse
+from google.cloud import bigquery, storage
+from google.cloud.bigquery import LoadJobConfig, SchemaField, SourceFormat
 
-from pipe_satellite_data.utils.locations import fetch_TLE
-from pipe_satellite_data.utils.locations import satellite_locations
+from pipe_satellite_data.utils.locations import fetch_TLE, satellite_locations
 
 
 def split_gcs_uri(uri: str) -> tuple[str, str]:
@@ -36,7 +34,7 @@ class SatLocations:
         bq_project: str,
         gcs_project: str,
     ):
-        self.st_auth = dict(user=space_track_user, password=space_track_password)
+        self.st_auth = {"user": space_track_user, "password": space_track_password}
         self.destination_bucket = destination_bucket
         self.destination_sat_locations = destination_sat_locations
         self.schema_directory = schema_directory
@@ -158,7 +156,7 @@ def main(args):
         "-sd",
         "--schema_dir",
         help="Complete path to the directory where are the schemas",
-        default="/opt/project/assets",
+        default=str(Path(__file__).resolve().parents[1] / "assets"),
     )
     parser.add_argument(
         "-bqproj",
@@ -192,7 +190,8 @@ def main(args):
         os.makedirs("download")
 
     sat_location = SatLocations(
-        auth_user, auth_pass, gcs_path, bq_sat_locations, schema_dir, bq_project, gcs_project)
+        auth_user, auth_pass, gcs_path, bq_sat_locations, schema_dir, bq_project, gcs_project
+    )
 
     sat_location.process(date, norad_ids)
 
