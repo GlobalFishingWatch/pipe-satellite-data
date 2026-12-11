@@ -71,6 +71,7 @@ COPY ./requirements-test.txt .
 RUN pip install -r requirements-test.txt
 
 COPY ./tests ./tests
+COPY ./config ./config
 
 # Suppress all warnings during tests
 # To see/address warnings, run tests in your development environment.
