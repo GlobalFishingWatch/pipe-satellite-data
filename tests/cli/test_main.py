@@ -1,8 +1,10 @@
 """Tests for the satellite-data-daily CLI command."""
 
 import argparse
+import sys
 
 from datetime import date
+from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
@@ -90,3 +92,50 @@ def test_cli_requires_the_options(run: MagicMock, missing: str) -> None:
         main.run(args)
 
     run.assert_not_called()
+
+
+def test_cli_accepts_the_example_config_file(run: MagicMock) -> None:
+    example = Path(__file__).parents[2] / "config" / "satellite-data-daily" / "example.yaml"
+
+    main.run(["satellite-data-daily", "-c", str(example)])
+
+    config = run.call_args.args[0]
+
+    assert config.space_track_user == "<user>"
+    assert config.space_track_password_env == "SPACE_TRACK_PASSWORD"
+    assert [str(norad_id) for norad_id in config.norad_ids] == ["25544"]
+    assert config.bq_out_satellite_positions == "<project>.<dataset>.satellite_positions_1sec"
+    assert config.start_date == date(2024, 1, 1)
+    assert config.end_date == date(2024, 1, 2)
+    assert config.labels == {"environment": "development"}
+
+
+def test_cli_flags_take_precedence_over_the_config_file(run: MagicMock) -> None:
+    example = Path(__file__).parents[2] / "config" / "satellite-data-daily" / "example.yaml"
+
+    main.run(
+        [
+            "satellite-data-daily",
+            "-c",
+            str(example),
+            "--start-date",
+            "2024-03-01",
+            "--end-date",
+            "2024-03-03",
+        ]
+    )
+
+    config = run.call_args.args[0]
+
+    assert config.start_date == date(2024, 3, 1)
+    assert config.end_date == date(2024, 3, 3)
+
+
+def test_entry_point_runs_the_command_line_arguments(
+    run: MagicMock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(sys, "argv", ["pipe-satellite-data", *BASE_ARGS])
+
+    main.main()
+
+    run.assert_called_once()
