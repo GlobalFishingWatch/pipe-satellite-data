@@ -1,18 +1,17 @@
-from datetime import datetime
-from datetime import timedelta
 import itertools as it
 import logging
 
-import pytz
-import ujson as json
+from datetime import datetime, timedelta, timezone
 
 import ephem
-from spacetrack import SpaceTrackClient
+import pytz
 import spacetrack.operators as op
-import udatetime
+import ujson as json
+
+from spacetrack import SpaceTrackClient
 
 
-EPOCH = udatetime.utcfromtimestamp(0)
+EPOCH = datetime.fromtimestamp(0, tz=timezone.utc)
 
 SECONDS_IN_DAY = 24 * 60 * 60
 
@@ -125,20 +124,20 @@ def satellite_locations(tles, dt):
                 lat = ephem.degrees(orbit.sublat) * 180 / 3.1416
                 elevation = orbit.elevation
 
-                yield dict(
-                    norad_id=tle["NORAD_CAT_ID"],
-                    lat=lat,
-                    lon=lon,
-                    timestamp=ts,
-                    altitude=elevation,
-                )
+                yield {
+                    "norad_id": tle["NORAD_CAT_ID"],
+                    "lat": lat,
+                    "lon": lon,
+                    "timestamp": ts,
+                    "altitude": elevation,
+                }
         except RuntimeError as e:
             logging.error(
                 e,
                 (
                     f"Error found in TLE: {tle}.\n"
                     "Check satellite status: "
-                    f"https://www.n2yo.com/satellite/?s={tle["NORAD_CAT_ID"]}"
+                    f"https://www.n2yo.com/satellite/?s={tle['NORAD_CAT_ID']}"
                 ),
             )
             raise e

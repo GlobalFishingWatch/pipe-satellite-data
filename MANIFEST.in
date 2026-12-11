@@ -1,7 +1,0 @@
-include MANIFEST.in
-include README.md
-include setup.py
-include requirements.txt
-recursive-include  assets *
-recursive-include  pipe_satellite_data *
-
