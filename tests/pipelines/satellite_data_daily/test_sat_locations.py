@@ -5,6 +5,7 @@ from pathlib import Path
 import pipe_satellite_data
 
 from pipe_satellite_data.pipelines.satellite_data_daily import sat_locations
+from pipe_satellite_data.pipelines.satellite_data_daily.config import DEFAULT_SCHEMA_DIR
 from pipe_satellite_data.pipelines.satellite_data_daily.sat_locations import (
     SatLocations,
     split_gcs_uri,
@@ -63,3 +64,16 @@ def test_store_loads_into_the_partition_of_the_processed_date(tmp_path, monkeypa
     assert job_config.write_disposition == "WRITE_TRUNCATE"
     assert job_config.time_partitioning.type_ == "DAY"
     assert job_config.time_partitioning.field == "timestamp"
+
+
+def test_schema_fields_are_required():
+    schema = json.loads((Path(DEFAULT_SCHEMA_DIR) / "sat_location.schema.json").read_text())
+
+    assert [field["name"] for field in schema] == [
+        "norad_id",
+        "lat",
+        "lon",
+        "timestamp",
+        "altitude",
+    ]
+    assert {field["mode"] for field in schema} == {"REQUIRED"}
