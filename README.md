@@ -25,16 +25,31 @@ make docker-gcp
 
 ## CLI
 
-The pipeline includes a CLI. To see the available subcommands, run:
+The pipeline includes a CLI. To see the available commands, run:
 
 ```
-docker compose run --rm pipeline
+docker compose run --rm pipeline --help
 ```
 
-For example, to see the arguments of the daily command:
+To see the arguments of the daily command:
 
 ```
-docker compose run --rm pipeline satellite_data_daily --help
+docker compose run --rm pipeline satellite-data-daily --help
+```
+
+The Space-Track password is never passed as an argument, because the CLI logs its configuration.
+Give it in a file with `--space-track-password-path` (the secret mounted in production), or in an
+environment variable with `--space-track-password-env`, which holds the name of the variable. For
+example, for a local run:
+
+```
+docker compose run --rm -e SPACE_TRACK_PASSWORD pipeline satellite-data-daily \
+    --space-track-user <user> --space-track-password-env SPACE_TRACK_PASSWORD \
+    --norad-ids 25544 \
+    --gcs-out-downloads gs://<bucket>/satellite \
+    --bq-out-satellite-positions <project>.<dataset>.<table_prefix> \
+    --start-date 2024-01-01 --end-date 2024-01-02 \
+    --labels environment=development
 ```
 
 # Development

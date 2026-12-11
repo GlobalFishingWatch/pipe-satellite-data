@@ -38,6 +38,7 @@ classifiers = [
 requires-python = ">= 3.13"
 dependencies = [
   "ephem~=4.1",
+  "gfw-common~=0.28.0",
   "google-cloud-bigquery~=3.40",
   "google-cloud-storage~=3.9",
   "python-dateutil~=2.8",

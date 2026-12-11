@@ -1,6 +1,10 @@
 from datetime import datetime
 
-from pipe_satellite_data.utils.locations import SECONDS_IN_DAY, as_timestamp, satellite_locations
+from pipe_satellite_data.pipelines.satellite_data_daily.locations import (
+    SECONDS_IN_DAY,
+    as_timestamp,
+    satellite_locations,
+)
 
 
 ISS_TLE = {
