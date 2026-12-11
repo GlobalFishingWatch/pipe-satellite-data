@@ -21,6 +21,8 @@ ephem==4.2.1
     # via pipe-satellite-data (pyproject.toml)
 filelock==4.5.0
     # via spacetrack
+gfw-common==0.28.0
+    # via pipe-satellite-data (pyproject.toml)
 google-api-core==2.46.1
     # via
     #   google-cloud-bigquery
@@ -69,8 +71,16 @@ idna==3.22
     #   anyio
     #   httpx
     #   requests
+jinja2==3.1.6
+    # via gfw-common
 logbook==1.10.1
     # via spacetrack
+markdown-it-py==4.3.0
+    # via rich
+markupsafe==3.0.4
+    # via jinja2
+mdurl==0.1.2
+    # via markdown-it-py
 opentelemetry-api==1.46.1
     # via google-api-core
 outcome==1.3.0.post0
@@ -93,12 +103,17 @@ pyasn1-modules==0.4.2
     # via google-auth
 pycparser==3.12
     # via cffi
+pygments==2.21.0
+    # via rich
 python-dateutil==2.9.0.post0
     # via
     #   pipe-satellite-data (pyproject.toml)
+    #   gfw-common
     #   google-cloud-bigquery
 pytz==2023.4
     # via pipe-satellite-data (pyproject.toml)
+pyyaml==6.0.4
+    # via gfw-common
 represent==2.2.0
     # via spacetrack
 requests==2.34.2
@@ -106,6 +121,8 @@ requests==2.34.2
     #   google-api-core
     #   google-cloud-bigquery
     #   google-cloud-storage
+rich==14.3.4
+    # via gfw-common
 rush==2021.4.0
     # via spacetrack
 six==1.17.0

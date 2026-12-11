@@ -1,19 +1,15 @@
-import argparse
 import json
 import logging
 import os
-import time
 
 from itertools import tee
-from pathlib import Path
-from shutil import rmtree
 from urllib.parse import urlparse
 
 from dateutil.parser import parse as dateutil_parse
 from google.cloud import bigquery, storage
 from google.cloud.bigquery import LoadJobConfig, SchemaField, SourceFormat
 
-from pipe_satellite_data.utils.locations import fetch_TLE, satellite_locations
+from .locations import fetch_TLE, satellite_locations
 
 
 def split_gcs_uri(uri: str) -> tuple[str, str]:
@@ -31,15 +27,15 @@ class SatLocations:
         destination_bucket,
         destination_sat_locations,
         schema_directory,
-        bq_project: str,
-        gcs_project: str,
+        bq_project: str | None = None,
+        labels: dict[str, str] | None = None,
     ):
         self.st_auth = {"user": space_track_user, "password": space_track_password}
         self.destination_bucket = destination_bucket
         self.destination_sat_locations = destination_sat_locations
         self.schema_directory = schema_directory
         self.bq_project = bq_project
-        self.gcs_project = gcs_project
+        self.labels = labels
 
     def process(self, date_ts, norad_ids):
         # dt = datetimeFromTimestamp(date_ts)
@@ -79,7 +75,7 @@ class SatLocations:
         bucket_name, prefix = split_gcs_uri(self.destination_bucket)
         blob_name = f"{prefix}/{os.path.basename(filename)}"
 
-        storage_client = storage.Client(project=self.gcs_project)
+        storage_client = storage.Client()
         bucket = storage_client.get_bucket(bucket_name)
 
         blob = bucket.blob(blob_name)
@@ -104,6 +100,7 @@ class SatLocations:
                 source_format=SourceFormat.NEWLINE_DELIMITED_JSON,
                 write_disposition=bigquery.WriteDisposition.WRITE_TRUNCATE,
                 schema=bq_schema,
+                labels=self.labels,
             )
 
             load_job = bq_client.load_table_from_uri(
@@ -115,92 +112,3 @@ class SatLocations:
             logging.info("Starting BigQuery load job %s", load_job.job_id)
             load_job.result()
             logging.info("BigQuery load finished")
-
-
-def main(args):
-    parser = argparse.ArgumentParser(
-        description="Downloads Satellite data using the REST API uploads to GCS and BQ."
-    )
-    parser.add_argument(
-        "-u", "--auth_user", help="The Username to access the Space Track API", required=True
-    )
-    parser.add_argument(
-        "-p", "--auth_pass", help="The Password to access the Space Track API", required=True
-    )
-    parser.add_argument(
-        "-d", "--date", help="Day to be downloaded format YYYY-MM-DD", required=True
-    )
-    parser.add_argument(
-        "-gcsp",
-        "--gcs_path",
-        help=(
-            'GCS path to store downloaded files. eg: "gs://scratch-matias/satellite-data" '
-            'you will end up with "gs://scratch-matias/satellite-data/download/YEAR"'
-        ),
-        required=True,
-    )
-    parser.add_argument(
-        "-bqsl",
-        "--bq_sat_locations",
-        help="Big Query Table project.dataset.table to store Satellite Locations",
-        required=True,
-    )
-    parser.add_argument(
-        "-nrids",
-        "--norad_ids",
-        nargs="+",
-        help="List of norad_ids or satellite names",
-        required=True,
-    )
-    parser.add_argument(
-        "-sd",
-        "--schema_dir",
-        help="Complete path to the directory where are the schemas",
-        default=str(Path(__file__).resolve().parents[1] / "assets"),
-    )
-    parser.add_argument(
-        "-bqproj",
-        "--bq_project",
-        help="GCP project to use when executing queries.",
-    )
-
-    parser.add_argument(
-        "-gcsproj",
-        "--gcs_project",
-        help="GCP project in which to write the GCS files.",
-    )
-
-    args_parsed = parser.parse_args(args)
-
-    auth_user = args_parsed.auth_user
-    auth_pass = args_parsed.auth_pass
-    date = args_parsed.date
-    gcs_path = args_parsed.gcs_path
-    bq_sat_locations = args_parsed.bq_sat_locations
-    norad_ids = args_parsed.norad_ids
-    schema_dir = args_parsed.schema_dir
-    bq_project = args_parsed.bq_project
-    gcs_project = args_parsed.gcs_project
-
-    start_time = time.time()
-
-    logging.info(("norad_ids=%s" % (norad_ids)))
-
-    if not os.path.exists("download"):
-        os.makedirs("download")
-
-    sat_location = SatLocations(
-        auth_user, auth_pass, gcs_path, bq_sat_locations, schema_dir, bq_project, gcs_project
-    )
-
-    sat_location.process(date, norad_ids)
-
-    rmtree("download")
-
-    logging.info(("Execution time {0} minutes".format((time.time() - start_time) / 60)))
-
-
-if __name__ == "__main__":
-    import sys
-
-    main(sys.argv[1:])

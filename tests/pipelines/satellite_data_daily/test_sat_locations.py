@@ -2,7 +2,7 @@ import json
 
 from pathlib import Path
 
-from pipe_satellite_data.process.sat_locations import split_gcs_uri
+from pipe_satellite_data.pipelines.satellite_data_daily.sat_locations import split_gcs_uri
 
 
 def test_split_gcs_uri():
