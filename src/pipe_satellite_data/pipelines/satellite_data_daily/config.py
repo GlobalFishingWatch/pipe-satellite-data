@@ -29,7 +29,7 @@ class SatelliteDataDailyConfig(DatePipelineConfig):
     """GCS path in which to store the downloaded files."""
 
     bq_out_satellite_positions: str
-    """BigQuery table in which to store the satellite positions."""
+    """BigQuery table, partitioned by day, in which to store the satellite positions."""
 
     space_track_password_path: str | None = None
     """Path to a file with the Space-Track password."""

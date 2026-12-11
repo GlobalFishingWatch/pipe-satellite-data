@@ -7,7 +7,13 @@ from urllib.parse import urlparse
 
 from dateutil.parser import parse as dateutil_parse
 from google.cloud import bigquery, storage
-from google.cloud.bigquery import LoadJobConfig, SchemaField, SourceFormat
+from google.cloud.bigquery import (
+    LoadJobConfig,
+    SchemaField,
+    SourceFormat,
+    TimePartitioning,
+    TimePartitioningType,
+)
 
 from .locations import fetch_TLE, satellite_locations
 
@@ -92,7 +98,8 @@ class SatLocations:
 
             bq_schema = [SchemaField.from_api_repr(field) for field in schema_json]
 
-            table_id = f"{destination_table}_{self.str_date}"
+            # Partition decorator: the load replaces only the partition of the processed date.
+            table_id = f"{destination_table}${self.str_date}"
 
             bq_client = bigquery.Client(project=self.bq_project)
 
@@ -100,6 +107,10 @@ class SatLocations:
                 source_format=SourceFormat.NEWLINE_DELIMITED_JSON,
                 write_disposition=bigquery.WriteDisposition.WRITE_TRUNCATE,
                 schema=bq_schema,
+                time_partitioning=TimePartitioning(
+                    type_=TimePartitioningType.DAY,
+                    field="timestamp",
+                ),
                 labels=self.labels,
             )
 

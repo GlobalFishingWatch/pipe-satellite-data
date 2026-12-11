@@ -26,7 +26,7 @@ def days(start_date: date, end_date: date) -> list[date]:
 def run(config: SatelliteDataDailyConfig, **kwargs: Any) -> None:
     """Downloads the TLEs and computes the satellite positions of each day in the range.
 
-    Each day is processed on its own: the positions are loaded into the table of that day.
+    Each day is processed on its own: the positions are loaded into the partition of that day.
 
     Args:
         config:

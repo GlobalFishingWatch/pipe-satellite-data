@@ -52,7 +52,7 @@ at any other moment. [[1]](#1)
 `pipe-satellite-data` does that computation.
 For each day, it gets the TLE of each satellite from [Space-Track], computes the position of the
 satellite for each one of the 86,400 seconds of the day, and loads the result in BigQuery
-as a lookup table with one row per satellite and second.
+as a lookup table with one row per satellite and second, partitioned by day.
 The satellites are identified by their NORAD id, the number that the US Space Force
 assigns when an object is cataloged.
 
@@ -93,8 +93,8 @@ The table has these columns:
 | `lon` | `FLOAT` | Longitude below the satellite, in degrees. |
 | `altitude` | `FLOAT` | Height above sea level, in meters. |
 
-Each day is loaded into its own table, named after the output table and the date
-(`<table>_YYYYMMDD`), and loading a day again replaces that table.
+The table is partitioned by day on `timestamp`. Each day is loaded into its own partition
+(`<table>$YYYYMMDD`), so loading a day again replaces only that day.
 
 </div>
 
