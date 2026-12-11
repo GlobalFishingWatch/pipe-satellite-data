@@ -15,7 +15,7 @@ from pipe_satellite_data.pipelines.satellite_data_daily.config import (
 DESCRIPTION = """\
 Downloads the TLEs (Two Line Elements) of the satellites from Space-Track and computes the
 position of each satellite for every second of each day in the range, uploading them to GCS
-and loading them into BigQuery.
+and loading them into BigQuery, into the partition of each day.
 
 The range starts at start-date and ends before end-date. The days are processed one by one.
 
@@ -33,7 +33,10 @@ HELP_SPACE_TRACK_PASSWORD_PATH = "Path to a file with the Space-Track password."
 HELP_SPACE_TRACK_PASSWORD_ENV = "Name of the environment variable with the Space-Track password."
 HELP_NORAD_IDS = "NORAD IDs of the satellites to compute the positions of."
 HELP_GCS_OUT_DOWNLOADS = "GCS path in which to store the downloaded files."
-HELP_OUTPUT = "BigQuery table in which to store the satellite positions."
+HELP_OUTPUT = (
+    "BigQuery table, partitioned by day on the timestamp field, "
+    "in which to store the satellite positions."
+)
 HELP_SCHEMA_DIR = "Directory with the schemas."
 HELP_PROJECT = "GCP project that runs the BigQuery jobs."
 

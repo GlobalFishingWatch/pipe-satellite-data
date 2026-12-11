@@ -19,7 +19,7 @@ namespaces = false
 
 [project]
 name = "pipe-satellite-data"
-version = "4.2.0"
+version = "5.0.0"
 description = "Computes the position of the satellites for every second of a day, from their TLEs."
 readme = "README.md"
 license = { text = "Apache-2.0" }
