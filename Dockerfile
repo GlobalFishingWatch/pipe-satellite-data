@@ -1,26 +1,77 @@
-FROM python:3.12-slim-bookworm AS prod
+# ---------------------------------------------------------------------------------------
+# UV
+# ---------------------------------------------------------------------------------------
+# The uv version is pinned here once, for the builder and dev stages.
+FROM ghcr.io/astral-sh/uv:0.10.9 AS uv
 
-# Update system and install build tools. Remove unneeded stuff afterwards.
-# Upgrade PIP.
-# Create working directory.
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends gcc g++ build-essential && \
-    rm -rf /var/lib/apt/lists/* && \
-    pip install --upgrade pip && \
-    mkdir -p /opt/project
+# ---------------------------------------------------------------------------------------
+# BUILDER
+# ---------------------------------------------------------------------------------------
+FROM python:3.13-slim-bookworm AS builder
 
-# Set working directory.
+VOLUME ["/root/.config"]
+
+# Use uv for high-speed installs
+COPY --from=uv /uv /usr/local/bin/uv
+
+ENV UV_COMPILE_BYTECODE=1
+
+# Install dependencies BEFORE copying anything else, so only a change to
+# requirements.txt invalidates the cache of the (expensive) install layer.
+COPY requirements.txt ./
+RUN uv pip install --system --upgrade pip && \
+    uv pip install --system build && \
+    uv pip install --system --prefix=/install -r requirements.txt
+
+COPY pyproject.toml README.md ./
+COPY src ./src
+RUN uv pip install --system --prefix=/install --no-deps .
+
+# ---------------------------------------------------------------------------------------
+# PRODUCTION IMAGE
+# ---------------------------------------------------------------------------------------
+FROM python:3.13-slim-bookworm AS prod
+
+ENV PYTHONUNBUFFERED=1
+
+# COPY PYTHON PACKAGES
+COPY --from=builder /install /usr/local
+
+ENTRYPOINT ["pipe-satellite-data"]
+
 WORKDIR /opt/project
 
-# RUN apt-get -y install gdal-bin libgdal-dev
+# ---------------------------------------------------------------------------------------
+# DEVELOPMENT IMAGE
+# ---------------------------------------------------------------------------------------
+# Built on prod, which already has the pinned dependencies, so dev doesn't carry a second
+# copy of them. uv leaves the already installed pinned versions alone.
+FROM prod AS dev
 
-# Setup scheduler-specific dependencies
-COPY ./requirements.txt ./
-RUN pip install -r requirements.txt
+VOLUME ["/root/.config"]
 
-# Setup local package
-COPY . /opt/project
-RUN pip install --no-deps -e .
+COPY --from=uv /uv /usr/local/bin/uv
 
-# Setup the entrypoint for quickly executing the pipelines
-ENTRYPOINT ["./main.py"]
+ENV UV_COMPILE_BYTECODE=1
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends make && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY . .
+RUN uv pip install --system --no-deps -e . && \
+    uv pip install --system --group lint --group dev --group build -r requirements-test.txt
+
+# ---------------------------------------------------------------------------------------
+# TEST IMAGE
+# ---------------------------------------------------------------------------------------
+FROM prod AS test
+
+COPY ./requirements-test.txt .
+RUN pip install -r requirements-test.txt
+
+COPY ./tests ./tests
+
+# Suppress all warnings during tests
+# To see/address warnings, run tests in your development environment.
+ENV PYTHONWARNINGS=ignore

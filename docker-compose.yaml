@@ -1,15 +1,51 @@
 services:
-  pipe_satellite_data:
+  gcloud:
+    image: google/cloud-sdk:latest
+    volumes:
+      - "gcp:/root/.config/"
+    entrypoint: gcloud
+
+  pipeline:
     image: gfw/pipe-satellite-data
-    build: .
+    build:
+      context: .
+      target: dev
     volumes:
       - ".:/opt/project"
       - "gcp:/root/.config/"
+    entrypoint: "pipe-satellite-data"
 
-# Use an external named volume so that we can share gcp auth across containers
-# Before first use, this volume must be manually created with
-#   docker volume create --name=gcp
+  dev: &dev
+    image: gfw/pipe-satellite-data-dev
+    build:
+      target: dev
+    volumes:
+      - ".:/opt/project"
+      - "gcp:/root/.config/"
+    entrypoint: /bin/bash
+
+  dev_no_gcp:
+    image: gfw/pipe-satellite-data-dev
+    # Dev container without GCP credentials.
+    <<: *dev
+    volumes:
+      - ".:/opt/project"
+
+  prod:
+    image: gfw/pipe-satellite-data-prod
+    build:
+      target: prod
+    entrypoint: /bin/bash
+
+  test:
+    image: gfw/pipe-satellite-data-test
+    # Runs tests using the production Docker image.
+    # Intended to be executed in the GitHub CI environment.
+    build:
+      target: test
+    entrypoint: "pytest -v"
+
+# Volume to hold GCP authentication
 volumes:
   gcp:
     external: true
-
